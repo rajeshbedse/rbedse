@@ -1,6 +1,6 @@
 {
   "run_date": "2026-10-22",
-  "generated_at": "2026-10-22T16:50:28.247168+00:00",
+  "generated_at": "2026-10-22T17:39:52.297384+00:00",
   "status": "success",
   "filing_period": "3M",
   "raw_filings": 3400,
@@ -8,6 +8,6 @@
   "candidates": 103,
   "shortlisted": 81,
   "excluded_candidates": 22,
-  "duration_s": 640,
+  "duration_s": 602,
   "pipeline_version": "1.3.4"
 }
