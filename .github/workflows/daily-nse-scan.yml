@@ -279,7 +279,23 @@ jobs:
             exit 0
           fi
           git commit -m "Publish research data: ${RUN_DATE}"
-          git push origin HEAD:main
+          # GitHub can transiently reject a valid push with HTTP 5xx. Retry the
+          # exact same commit; if the first push was accepted despite a lost
+          # response, the next push will simply report that it is up to date.
+          for attempt in 1 2 3; do
+            echo "Publishing RYB data (attempt ${attempt}/3)..."
+            if git push origin HEAD:main; then
+              echo "RYB research data published successfully."
+              exit 0
+            fi
+            if [ "${attempt}" -lt 3 ]; then
+              delay=$((attempt * 20))
+              echo "Push failed; retrying in ${delay}s."
+              sleep "${delay}"
+            fi
+          done
+          echo "::error::RYB publication failed after 3 push attempts."
+          exit 1
 
       - name: Publish daily snapshot to main only
         env:
