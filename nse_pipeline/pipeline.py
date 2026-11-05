@@ -62,10 +62,11 @@ def _download_close_bhavcopy(max_lookback: int = 5, as_of_date=None):
                 if sym in prices and series != "EQ":
                     continue
                 try:
-                    prices[sym] = {"LastPrice": float(row["ClsPric"])}
+                    # Canonical CMP: NSE Bhavcopy's official closing-price field.
+                    prices[sym] = {"LastPrice": float(row["ClsPric"]), "PriceDate": d.strftime("%Y-%m-%d")}
                 except (ValueError, KeyError):
-                    prices[sym] = {"LastPrice": None}
-            logging.getLogger(__name__).info("  CMP prices loaded from NSE closing price for %s — %d symbols", d.strftime("%Y-%m-%d"), len(prices))
+                    prices[sym] = {"LastPrice": None, "PriceDate": d.strftime("%Y-%m-%d")}
+            logging.getLogger(__name__).info("  CMP prices loaded from NSE ClsPric for %s — %d symbols", d.strftime("%Y-%m-%d"), len(prices))
             return prices
         except Exception as exc:
             logging.getLogger(__name__).warning("  NSE closing-price fetch failed for %s: %s", ds, exc)
