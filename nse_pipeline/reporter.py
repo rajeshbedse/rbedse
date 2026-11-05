@@ -17,7 +17,7 @@ from .config import MIN_PROMO_HOLDING, MIN_PURCHASE_VALUE, PRICE_PROXIMITY_BANDS
 log = logging.getLogger(__name__)
 
 REPORT_COLS = [
-    "Symbol", "CompanyName", "LastPrice", "AvgPrice", "PriceDiffPct",
+    "Symbol", "CompanyName", "LastPrice", "PriceDate", "AvgPrice", "PriceDiffPct",
     "PromoHolding", "ValueCr", "NumBuyTxn", "acqtoDt",
 ]
 

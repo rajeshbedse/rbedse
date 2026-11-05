@@ -170,11 +170,13 @@ This makes a distinction between **no selling**, **limited selling**, and **mate
 
 ### 5.5 Price enrichment — NSE Bhavcopy
 
-Current price is resolved from NSE Bhavcopy daily data.
+**RYB Current Price (CMP) is the latest available NSE official closing price, sourced exclusively from Bhavcopy `ClsPric`. It is not a live intraday LTP.**
 
 - Downloaded once per run; symbol lookups are performed in memory.
-- Supports `EQ`, `BE` and `BZ` series.
-- Falls back to prior trading days when the latest file is unavailable.
+- Supports `EQ`, `BE` and `BZ` series, preferring `EQ` when duplicate series exist.
+- Falls back to the most recent available prior trading-day Bhavcopy when the requested date is a weekend, market holiday or the archive file is unavailable.
+- Stores `PriceDate` with each symbol so exports can show the date represented by CMP.
+- Uses the same `LastPrice` value for promoter-price comparisons, technical scoring and eligibility checks.
 - `PriceDiffPct = (LastPrice − AvgPrice) ÷ AvgPrice × 100`.
 
 ### 5.6 DMA & 6M return — NSE Bhavcopy history

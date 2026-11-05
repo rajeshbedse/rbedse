@@ -192,9 +192,11 @@ def _download_bhavcopy(max_lookback: int = 5, as_of_date: date | None = None):
                 if sym in prices and series != "EQ":
                     continue
                 try:
-                    prices[sym] = {"LastPrice": float(row["ClsPric"])}
+                    # Canonical CMP is NSE's official closing price, not intraday LTP.
+                    prices[sym] = {"LastPrice": float(row["ClsPric"]), "PriceDate": d.isoformat()}
                 except (ValueError, KeyError):
-                    prices[sym] = {"LastPrice": None}
+                    prices[sym] = {"LastPrice": None, "PriceDate": d.isoformat()}
+            log.info("NSE CMP loaded from ClsPric for %s (%d symbols)", d.isoformat(), len(prices))
             return prices
         except Exception:
             continue
@@ -705,6 +707,7 @@ def run(csv_path: Path, full_csv_path: Path, as_of_date: date | None = None):
     screener_data = _fetch_screener_data(symbols)
     agg_clean = agg_clean.copy()
     agg_clean["LastPrice"] = agg_clean["Symbol"].map(lambda s: prices.get(s, {}).get("LastPrice"))
+    agg_clean["PriceDate"] = agg_clean["Symbol"].map(lambda s: prices.get(s, {}).get("PriceDate"))
     agg_clean["52WeekHigh"] = agg_clean["Symbol"].map(lambda s: week52.get(s, {}).get("52WeekHigh"))
     agg_clean["52WeekLow"] = agg_clean["Symbol"].map(lambda s: week52.get(s, {}).get("52WeekLow"))
     agg_clean["PromoHolding"] = agg_clean["Symbol"].map({sym: screener_data[sym]["holding"] for sym in symbols})
