@@ -1,0 +1,98 @@
+name: Daily NSE Sector Flow
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_date:
+        description: "As-of date (YYYY-MM-DD). Leave blank for today."
+        required: false
+        type: string
+  schedule:
+    - cron: "0 11 * * 1-5" # 16:30 IST, after NSE cash-market close
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-nse-sector-flow
+  cancel-in-progress: false
+
+jobs:
+  generate-sector-flow:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout production branch
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install sector-flow dependency
+        run: python -m pip install requests
+
+      - name: Determine run date
+        id: date
+        shell: bash
+        env:
+          INPUT_DATE: ${{ inputs.run_date }}
+        run: |
+          if [ -n "$INPUT_DATE" ]; then
+            echo "run_date=$INPUT_DATE" >> "$GITHUB_OUTPUT"
+          else
+            echo "run_date=$(TZ=Asia/Kolkata date +%F)" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build sector snapshot
+        run: python -m nse_pipeline.sector_flow --date "${{ steps.date.outputs.run_date }}"
+
+      - name: Validate sector snapshot
+        id: snapshot
+        env:
+          RUN_DATE: ${{ steps.date.outputs.run_date }}
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          path = Path("output") / os.environ["RUN_DATE"] / "sector_flow.json"
+          if not path.is_file() or path.stat().st_size < 100:
+              raise SystemExit(f"Sector snapshot missing or empty: {path}")
+          payload = json.loads(path.read_text(encoding="utf-8"))
+          sectors = payload.get("sectors") or []
+          if len(sectors) < 8:
+              raise SystemExit(f"Expected at least 8 sector baskets; found {len(sectors)}")
+          if not any(s.get("stocks") for s in sectors):
+              raise SystemExit("Sector snapshot contains no constituent stock data")
+          if not payload.get("market_date") or not payload.get("methodology", {}).get("limitation"):
+              raise SystemExit("Sector snapshot is missing date or methodology disclosure")
+          print(f"Validated {len(sectors)} sector baskets; {sum(len(s.get('stocks', [])) for s in sectors)} stock rows; market date {payload['market_date']}")
+          PY
+
+      - name: Publish sector snapshot to main
+        env:
+          RUN_DATE: ${{ steps.date.outputs.run_date }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "output/${RUN_DATE}/sector_flow.json"
+          if git diff --cached --quiet; then
+            echo "Sector snapshot is unchanged."
+            exit 0
+          fi
+          git commit -m "Daily NSE sector flow: ${RUN_DATE}"
+          for attempt in 1 2 3; do
+            git pull --rebase origin main
+            if git push origin HEAD:main; then
+              echo "Sector snapshot published."
+              exit 0
+            fi
+            sleep $((attempt * 15))
+          done
+          echo "::error::Unable to publish sector snapshot after retries."
+          exit 1
