@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Market Flow — RYB Finserv{% endblock %}
+{% block meta_desc %}Daily NSE sector breadth and directional turnover proxy, with stock-level drill-down.{% endblock %}
+{% block content %}
+<div class="market-page" id="market-root">
+  <section class="market-hero">
+    <div class="container">
+      <nav class="market-breadcrumb"><a href="{{ url_for('index') }}">Dashboard</a><span>›</span><span>Market</span></nav>
+      <div class="market-heading-row">
+        <div><span class="market-eyebrow">NSE MARKET INTELLIGENCE</span><h1>Sector Money Flow</h1><p>Track directional turnover, market breadth and stock-level participation.</p></div>
+        <div class="market-date-wrap"><label for="market-date">Trading session</label><select id="market-date" disabled><option>Loading…</option></select><span id="market-source-date" class="market-source-date"></span></div>
+      </div>
+      <div class="market-kpis">
+        <article class="market-kpi"><span>Strongest inflow</span><strong id="kpi-strongest">—</strong><small id="kpi-strongest-value">Waiting for data</small></article>
+        <article class="market-kpi"><span>Positive sectors</span><strong id="kpi-positive">—</strong><small>Of available sector baskets</small></article>
+        <article class="market-kpi"><span>Stocks covered</span><strong id="kpi-covered">—</strong><small>Across selected sector indices</small></article>
+        <article class="market-kpi"><span>Market breadth</span><strong id="kpi-breadth">—</strong><small>Positive vs negative stock readings</small></article>
+      </div>
+    </div>
+  </section>
+  <main class="container market-content">
+    <section class="market-section">
+      <div class="market-section-head"><div><h2>Sector heatmap</h2><p>Each tile represents an NSE sector index basket. Select a tile to inspect its constituents.</p></div><div class="market-controls">
+        <div class="market-period" role="group" aria-label="Lookback period"><button class="is-active" data-period="1">1D</button><button data-period="5">5D</button><button data-period="10">10D</button><button data-period="20">20D</button></div>
+        <div class="market-metric" role="group" aria-label="Heatmap metric"><button class="is-active" data-metric="flow">Flow proxy</button><button data-metric="breadth">Breadth</button></div>
+      </div></div>
+      <div id="market-loading" class="market-message"><span class="market-spinner"></span> Loading NSE sector data…</div>
+      <div id="market-error" class="market-message market-error" hidden><strong>Sector data is not available yet.</strong><span id="market-error-text">The daily post-market snapshot has not been generated.</span><button id="market-retry" type="button">Retry</button></div>
+      <div id="market-heatmap" class="market-heatmap" hidden></div>
+      <div class="market-legend"><span><i class="legend-red"></i> Outflow / negative breadth</span><span><i class="legend-neutral"></i> Near neutral</span><span><i class="legend-green"></i> Inflow / positive breadth</span><small>Tile values are period totals; hover or tap for details.</small></div>
+    </section>
+    <section id="sector-detail" class="market-detail-section" hidden>
+      <div class="market-detail-head"><div><span class="market-eyebrow">SECTOR DRILL-DOWN</span><h2 id="sector-title">—</h2><p id="sector-subtitle">—</p></div><button id="sector-clear" class="market-back-button" type="button">← All sectors</button></div>
+      <div class="sector-metrics" id="sector-metrics"></div>
+      <div class="sector-history-card"><div class="market-card-heading"><div><h3>Daily flow trend</h3><p>Directional turnover proxy (₹ Cr)</p></div><span id="sector-period-label"></span></div><div id="sector-chart" class="market-chart"></div></div>
+      <div class="market-stock-card">
+        <div class="market-card-heading"><div><h3>Constituent stocks</h3><p>Ranked by directional turnover proxy</p></div><div class="market-stock-filters"><button class="is-active" data-stock-filter="all">All</button><button data-stock-filter="positive">Positive</button><button data-stock-filter="negative">Negative</button></div></div>
+        <div class="market-table-wrap"><table class="market-stock-table"><thead><tr><th>Stock</th><th>Close</th><th>Change</th><th>Traded value</th><th>Delivery %</th><th>Flow proxy</th></tr></thead><tbody id="sector-stock-rows"></tbody></table></div>
+        <div id="sector-stock-empty" class="market-empty" hidden>No stocks match this filter.</div>
+      </div>
+    </section>
+    <section id="stock-detail" class="market-stock-detail" hidden>
+      <div class="market-detail-head"><div><span class="market-eyebrow">STOCK DRILL-DOWN</span><h2 id="stock-title">—</h2><p id="stock-subtitle">—</p></div><button id="stock-clear" class="market-back-button" type="button">← Back to sector</button></div>
+      <div id="stock-metrics" class="sector-metrics"></div>
+      <div class="sector-history-card"><div class="market-card-heading"><div><h3>Stock flow history</h3><p>Daily directional turnover proxy (₹ Cr)</p></div></div><div id="stock-chart" class="market-chart"></div></div>
+    </section>
+    <p class="market-method-note" id="market-method-note">Methodology and source information will appear here.</p>
+  </main>
+</div>
+{% endblock %}
