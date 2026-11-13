@@ -24,6 +24,8 @@ def _file_hash(p: Path) -> str:
 _CSS_VERSION = _file_hash(_CSS_PATH)
 _MAIN_JS_VERSION = _file_hash(_STATIC_DIR / "js" / "main.js")
 _SCAN_JS_VERSION = _file_hash(_STATIC_DIR / "js" / "scan.js")
+_MARKET_CSS_VERSION = _file_hash(_STATIC_DIR / "css" / "market.css")
+_MARKET_JS_VERSION = _file_hash(_STATIC_DIR / "js" / "market.js")
 def _ryb_watermark_svg() -> Markup:
     size=1000; pad=size*.047; ratio=1.1; avail=size-2*pad; r=min(avail/(ratio+2), avail/(ratio*math.sqrt(3)/2+2)); s=r*ratio; h=s*math.sqrt(3)/2; ctv=h*2/3; cx=size/2; cy=((pad+ctv+r)+(size-pad-ctv/2-r))/2; bx,by=cx,cy-ctv; rx,ry=cx-s/2,cy+ctv/2; yx,yy=cx+s/2,cy+ctv/2
     def c(x,y): return f'cx="{x:.1f}" cy="{y:.1f}" r="{r:.1f}"'
@@ -34,7 +36,7 @@ def _ryb_logo_svg(size:int=32,id_suffix:str="a") -> Markup:
     i=id_suffix
     return Markup(f'''<svg width="{size}" height="{size}" viewBox="0 0 {size} {size}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="RYB logo"><defs><clipPath id="cR{i}"><circle {c(rx,ry)}/></clipPath><clipPath id="cY{i}"><circle {c(yx,yy)}/></clipPath><clipPath id="cB{i}"><circle {c(bx,by)}/></clipPath><clipPath id="cRY{i}"><circle {c(rx,ry)}/></clipPath><clipPath id="cRB{i}"><circle {c(rx,ry)}/></clipPath><clipPath id="cYB{i}"><circle {c(yx,yy)}/></clipPath><clipPath id="cRYB{i}"><circle {c(rx,ry)}/></clipPath></defs><circle {c(rx,ry)} fill="#e32636"/><circle {c(yx,yy)} fill="#f5c800"/><circle {c(bx,by)} fill="#1a56db"/><g clip-path="url(#cRY{i})"><circle {c(yx,yy)} fill="#ff8c00"/></g><g clip-path="url(#cRB{i})"><circle {c(bx,by)} fill="#7b2d8b"/></g><g clip-path="url(#cYB{i})"><circle {c(bx,by)} fill="#2e8b57"/></g><g clip-path="url(#cRYB{i})"><g clip-path="url(#cY{i})"><circle {c(bx,by)} fill="#6b3a2a"/></g></g></svg>''')
 @app.context_processor
-def inject_globals(): return {"now_year":datetime.now(timezone.utc).year,"ryb_logo_svg":_ryb_logo_svg,"ryb_watermark_svg":_ryb_watermark_svg(),"css_version":_CSS_VERSION,"main_js_version":_MAIN_JS_VERSION,"scan_js_version":_SCAN_JS_VERSION}
+def inject_globals(): return {"now_year":datetime.now(timezone.utc).year,"ryb_logo_svg":_ryb_logo_svg,"ryb_watermark_svg":_ryb_watermark_svg(),"css_version":_CSS_VERSION,"main_js_version":_MAIN_JS_VERSION,"scan_js_version":_SCAN_JS_VERSION,"market_css_version":_MARKET_CSS_VERSION,"market_js_version":_MARKET_JS_VERSION}
 def _file_mtime(p:Path)->float:
     try:return p.stat().st_mtime
     except OSError:return 0.0
