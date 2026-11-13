@@ -40,7 +40,7 @@
     $('#kpi-breadth').textContent=(breadth>0?'+':'')+fmt(breadth);
     renderHeatmap();
     if(state.selectedSector&&sectors.some(s=>s.id===state.selectedSector))renderSector();
-    else if(sectors.length)selectSector(sectors[0].id);
+    else if(sectors.length){state.selectedSector=sectors[0].id;$('#sector-detail').hidden=false;renderHeatmap();renderSector();}
   }
   function renderHeatmap(){
     const values=state.sectors.map(s=>state.metric==='flow'?flowFor(s):breadthFor(s));
@@ -103,7 +103,7 @@
         '<article><span>Traded value</span><strong>₹'+fmt(r.turnover_cr)+' Cr</strong></article>'+
         '<article><span>Delivery quantity</span><strong>'+fmt(r.delivery_qty)+'</strong></article>'+
         '<article><span>Delivery %</span><strong>'+(r.delivery_pct==null?'—':fmt(r.delivery_pct)+'%')+'</strong></article>';
-      $('#stock-chart').innerHTML=barChart(payload.history,'flow_proxy_cr','₹ Cr');$('#stock-detail').scrollIntoView({behavior:'smooth',block:'start'});
+      $('#stock-chart').innerHTML=barChart(payload.history.slice(-state.period),'flow_proxy_cr','₹ Cr');$('#stock-detail').scrollIntoView({behavior:'smooth',block:'start'});
     }catch(err){$('#stock-chart').innerHTML='<div class="market-empty">'+esc(err.message)+'</div>';}
   }
   $('#market-date').addEventListener('change',e=>load(e.target.value));
