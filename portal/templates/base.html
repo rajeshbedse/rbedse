@@ -3,8 +3,8 @@
 {% block head_extra %}
   {{ super() }}
   {% if request.endpoint == "market" %}
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/market.css') }}?v={{ css_version }}">
-  <script src="{{ url_for('static', filename='js/market.js') }}?v={{ scan_js_version }}" defer></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/market.css') }}?v={{ market_css_version }}">
+  <script src="{{ url_for('static', filename='js/market.js') }}?v={{ market_js_version }}" defer></script>
   {% endif %}
   <style id="global-watermark-layer">
     html, body { margin: 0 !important; padding: 0 !important; }
