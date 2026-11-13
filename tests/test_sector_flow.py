@@ -33,10 +33,15 @@ def test_negative_close_return_produces_negative_proxy():
     assert result["flow_proxy_cr"] == -0.25
 
 
-def test_non_equity_series_is_ignored():
+def test_trade_to_trade_equity_series_is_retained():
     row = {"TckrSymb": "ABC", "SctySrs": "BE", "ClsPric": "102", "PrvsClsgPric": "100", "TtlTrfVal": "100000000"}
     # BE is a valid series and is retained when it is the only record.
     assert calculate_stock_metrics(row)["symbol"] == "ABC"
+
+
+def test_unsupported_series_is_ignored():
+    row = {"TckrSymb": "ABC", "SctySrs": "SM", "ClsPric": "102", "PrvsClsgPric": "100", "TtlTrfVal": "100000000"}
+    assert calculate_stock_metrics(row) is None
 
 
 def test_missing_price_or_turnover_is_ignored():
