@@ -205,7 +205,7 @@ def main() -> None:
     args = parser.parse_args()
     as_of = date.fromisoformat(args.date) if args.date else date.today()
     snapshot = build_snapshot(as_of)
-    target = Path(args.output_root) / snapshot["market_date"] / "sector_flow.json"
+    target = Path(args.output_root) / as_of.isoformat() / "sector_flow.json"
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(json.dumps(snapshot, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
     logging.info("Sector snapshot written: %s (%d sectors)", target, len(snapshot["sectors"]))
