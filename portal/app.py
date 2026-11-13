@@ -337,7 +337,7 @@ def market_stock_detail(symbol):
     if requested:
         snapshots=[s for s in snapshots if s.get("market_date","")<=requested]
     current=None;history=[]
-    for snap in reversed(snapshots):
+    for snap in snapshots:
         matches=[]
         for sector in snap.get("sectors",[]):
             if sector_id and sector.get("id")!=sector_id:continue
