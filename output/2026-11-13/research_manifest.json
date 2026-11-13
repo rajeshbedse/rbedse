@@ -16,12 +16,12 @@
   },
   "counts": {
     "symbols": 115,
-    "price_history_rows": 28337,
+    "price_history_rows": 28452,
     "nifty50_history_rows": 100,
-    "promoter_activity_rows": 1210,
-    "promoter_holding_history_rows": 868,
+    "promoter_activity_rows": 1215,
+    "promoter_holding_history_rows": 879,
     "company_classification_rows": 115,
-    "promoter_cost_history_rows": 28337,
+    "promoter_cost_history_rows": 28452,
     "final_shortlist": 91,
     "excluded_candidates": 24
   }
