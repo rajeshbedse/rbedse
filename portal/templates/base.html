@@ -2,6 +2,10 @@
 
 {% block head_extra %}
   {{ super() }}
+  {% if request.endpoint == "market" %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/market.css') }}?v={{ css_version }}">
+  <script src="{{ url_for('static', filename='js/market.js') }}?v={{ scan_js_version }}" defer></script>
+  {% endif %}
   <style id="global-watermark-layer">
     html, body { margin: 0 !important; padding: 0 !important; }
     body > svg { position: fixed !important; inset: 0 !important; width: 100vw !important; height: 100vh !important; margin: 0 !important; padding: 0 !important; pointer-events: none !important; z-index: 0 !important; opacity: .06 !important; overflow: visible !important; }
