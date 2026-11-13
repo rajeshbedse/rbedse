@@ -1,0 +1,87 @@
+/* RYB Finserv — Market / sector flow dashboard */
+.market-page{background:#f7f8fa;min-height:70vh;padding-bottom:3rem}
+.market-hero{background:linear-gradient(115deg,#071a32,#123b70);color:#fff;padding:2.2rem 0 2rem}
+.market-breadcrumb{display:flex;gap:.55rem;align-items:center;color:#b9c8dc;font-size:.78rem;margin-bottom:1.1rem}
+.market-breadcrumb a{color:#fff;text-decoration:underline;text-underline-offset:3px}
+.market-heading-row{display:flex;justify-content:space-between;align-items:flex-end;gap:1.5rem}
+.market-eyebrow{font-size:.68rem;font-weight:800;letter-spacing:.12em;color:#8db7ec}
+.market-heading-row h1{font-size:clamp(2rem,4vw,2.8rem);line-height:1.1;margin:.3rem 0 .55rem;letter-spacing:-.04em}
+.market-heading-row p{color:#d4dfed;font-size:.94rem}
+.market-date-wrap{display:grid;gap:.35rem;min-width:190px}
+.market-date-wrap label{font-size:.72rem;color:#c4d2e4;font-weight:700}
+.market-date-wrap select{border:1px solid #627c9e;border-radius:8px;background:#102d50;color:#fff;padding:.65rem .8rem;font:inherit}
+.market-source-date{font-size:.68rem;color:#b8c9dd}
+.market-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.8rem;margin-top:1.7rem}
+.market-kpi{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.15);border-radius:12px;padding:.9rem 1rem;display:grid;gap:.18rem;min-width:0}
+.market-kpi span{font-size:.69rem;color:#c6d5e7;font-weight:650}
+.market-kpi strong{font-size:1.35rem;line-height:1.25;overflow-wrap:anywhere}
+.market-kpi small{font-size:.66rem;color:#b9c9dc}
+.market-content{padding-top:1.8rem}
+.market-section,.market-detail-section,.market-stock-detail{background:#fff;border:1px solid #e1e6ed;border-radius:16px;padding:1.2rem;margin-bottom:1.2rem;box-shadow:0 2px 8px rgba(16,24,40,.035)}
+.market-section-head,.market-detail-head,.market-card-heading{display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.market-section-head h2,.market-detail-head h2{font-size:1.25rem;letter-spacing:-.025em;color:#15243a}
+.market-section-head p,.market-detail-head p,.market-card-heading p{font-size:.77rem;color:#667085;margin-top:.18rem}
+.market-controls{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap}
+.market-period,.market-metric,.market-stock-filters{display:flex;gap:3px;padding:3px;background:#f0f3f7;border-radius:9px}
+.market-period button,.market-metric button,.market-stock-filters button{padding:.42rem .65rem;border-radius:7px;color:#536174;font-size:.7rem;font-weight:750;white-space:nowrap}
+.market-period button.is-active,.market-metric button.is-active,.market-stock-filters button.is-active{background:#fff;color:#153e75;box-shadow:0 1px 4px rgba(16,24,40,.13)}
+.market-message{display:flex;align-items:center;gap:.65rem;padding:2rem 1rem;color:#667085;font-size:.85rem}
+.market-error{display:grid;justify-items:start;gap:.4rem;color:#8d3338}
+.market-error button{background:#173e75;color:#fff;border-radius:7px;padding:.5rem .8rem;margin-top:.3rem;font-weight:700}
+.market-spinner{width:17px;height:17px;border:2px solid #d5dfeb;border-top-color:#1f4b8f;border-radius:50%;animation:market-spin .8s linear infinite}
+@keyframes market-spin{to{transform:rotate(360deg)}}
+.market-heatmap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.65rem;margin-top:1.2rem}
+.sector-tile{--tile-strength:.5;display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:.32rem;min-height:116px;padding:.85rem;border:1px solid rgba(16,24,40,.08);border-radius:11px;color:#fff;transition:transform .14s,box-shadow .14s;position:relative;overflow:hidden}
+.sector-tile:hover{transform:translateY(-2px);box-shadow:0 5px 14px rgba(16,24,40,.13)}
+.sector-tile.is-selected{outline:3px solid #1f4b8f;outline-offset:2px}
+.sector-tile.positive{background:rgba(22,119,78,var(--tile-strength))}
+.sector-tile.negative{background:rgba(173,62,67,var(--tile-strength))}
+.sector-tile.neutral{background:#667085}
+.sector-tile-name{font-size:.72rem;font-weight:800;letter-spacing:.035em}
+.sector-tile strong{font-size:1.1rem;line-height:1.2;font-variant-numeric:tabular-nums}
+.sector-tile small{font-size:.65rem;color:rgba(255,255,255,.9)}
+.sector-tile-coverage{font-size:.59rem;color:rgba(255,255,255,.78);margin-top:auto}
+.market-legend{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;margin-top:.85rem;color:#667085;font-size:.66rem}
+.market-legend span{display:flex;align-items:center;gap:.35rem}
+.market-legend i{display:inline-block;width:9px;height:9px;border-radius:3px}
+.legend-red{background:#ad3e43}.legend-neutral{background:#98a2b3}.legend-green{background:#16774e}
+.market-legend small{margin-left:auto;font-size:.64rem}
+.market-detail-section,.market-stock-detail{scroll-margin-top:84px}
+.market-detail-head{margin-bottom:1rem}
+.market-back-button{border:1px solid #d5dce6;border-radius:8px;padding:.5rem .75rem;color:#244c7c;font-size:.72rem;font-weight:750;white-space:nowrap}
+.sector-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem;margin-bottom:1rem}
+.sector-metrics article{border:1px solid #e7ebf0;background:#fbfcfd;border-radius:10px;padding:.7rem .8rem;display:grid;gap:.25rem;min-width:0}
+.sector-metrics article span{font-size:.64rem;color:#667085;font-weight:700}
+.sector-metrics article strong{font-size:.95rem;color:#172033;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.positive{color:#16774e!important}.negative{color:#b5474d!important}.neutral{color:#667085!important}
+.sector-history-card,.market-stock-card{border:1px solid #e6eaf0;border-radius:12px;padding:1rem;margin-top:.8rem}
+.market-card-heading h3{font-size:.94rem;color:#172033}
+.market-card-heading>span{font-size:.68rem;color:#667085}
+.market-chart{min-height:155px;padding-top:.4rem}
+.market-bar-svg{width:100%;height:auto;max-height:210px;overflow:visible}
+.market-bar-svg text{font-size:10px;fill:#667085}
+.market-stock-filters{flex-shrink:0}
+.market-table-wrap{overflow-x:auto;margin-top:.7rem}
+.market-stock-table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:.75rem}
+.market-stock-table th{text-align:right;padding:.65rem .7rem;background:#f7f9fb;color:#667085;font-size:.63rem;text-transform:uppercase;letter-spacing:.04em}
+.market-stock-table th:first-child,.market-stock-table td:first-child{text-align:left}
+.market-stock-table td{text-align:right;padding:.72rem .7rem;border-bottom:1px solid #edf0f4;color:#344054;font-variant-numeric:tabular-nums}
+.market-stock-table tbody tr{cursor:pointer}
+.market-stock-table tbody tr:hover{background:#f3f7fc}
+.market-stock-table td:first-child strong{color:#153e75}
+.market-empty{padding:1.4rem;text-align:center;color:#667085;font-size:.78rem}
+.market-method-note{font-size:.68rem;line-height:1.55;color:#667085;padding:.2rem .25rem 0}
+@media(max-width:900px){.market-heatmap{grid-template-columns:repeat(3,minmax(0,1fr))}.market-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){
+ .market-hero{padding:1.35rem 0 1.2rem}.market-heading-row{align-items:stretch;flex-direction:column;gap:1rem}.market-heading-row h1{font-size:2rem}.market-date-wrap{max-width:100%}
+ .market-kpis{gap:.5rem;margin-top:1.1rem}.market-kpi{padding:.7rem}.market-kpi strong{font-size:1.1rem}.market-kpi small{font-size:.59rem}
+ .market-content{padding-top:1rem}.market-section,.market-detail-section,.market-stock-detail{padding:.85rem;border-radius:12px}
+ .market-section-head,.market-card-heading{align-items:flex-start;flex-direction:column}.market-controls{width:100%;justify-content:space-between}.market-period,.market-metric{max-width:100%}
+ .market-period button,.market-metric button{padding:.4rem .5rem;font-size:.65rem}
+ .market-heatmap{grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}.sector-tile{min-height:106px;padding:.7rem}.sector-tile strong{font-size:.95rem}
+ .market-legend{gap:.55rem}.market-legend small{width:100%;margin-left:0}
+ .market-detail-head{align-items:flex-start}.market-detail-head h2{font-size:1.1rem}.market-back-button{font-size:.64rem;padding:.45rem .55rem}
+ .sector-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem}.sector-metrics article{padding:.6rem}.sector-metrics article strong{font-size:.85rem}
+ .market-stock-filters{align-self:stretch}.market-stock-filters button{flex:1}
+ .market-card-heading{gap:.65rem}.market-table-wrap{margin-inline:-.85rem}.market-stock-table{font-size:.68rem}.market-stock-table th,.market-stock-table td{padding:.62rem .55rem}
+}

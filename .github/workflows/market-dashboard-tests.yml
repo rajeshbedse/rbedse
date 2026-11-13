@@ -1,0 +1,37 @@
+name: Market Dashboard Tests
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [feature/market-sector-money-flow]
+
+permissions:
+  contents: read
+
+jobs:
+  test-market-dashboard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install test dependencies
+        run: python -m pip install Flask pandas requests pytest beautifulsoup4 openpyxl
+      - name: Compile Python modules
+        run: python -m compileall -q nse_pipeline portal
+      - name: Test sector-flow calculations
+        run: python -m pytest -q tests/test_sector_flow.py
+      - name: Validate Market JavaScript syntax
+        run: node --check portal/static/js/market.js
+      - name: Smoke-test Market page
+        run: |
+          python - <<'PY'
+          from portal.app import app
+          client = app.test_client()
+          response = client.get("/market")
+          assert response.status_code == 200, response.status_code
+          assert b"Sector Money Flow" in response.data
+          print("Market page route and template: PASS")
+          PY

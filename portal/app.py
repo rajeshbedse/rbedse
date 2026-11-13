@@ -24,6 +24,8 @@ def _file_hash(p: Path) -> str:
 _CSS_VERSION = _file_hash(_CSS_PATH)
 _MAIN_JS_VERSION = _file_hash(_STATIC_DIR / "js" / "main.js")
 _SCAN_JS_VERSION = _file_hash(_STATIC_DIR / "js" / "scan.js")
+_MARKET_CSS_VERSION = _file_hash(_STATIC_DIR / "css" / "market.css")
+_MARKET_JS_VERSION = _file_hash(_STATIC_DIR / "js" / "market.js")
 def _ryb_watermark_svg() -> Markup:
     size=1000; pad=size*.047; ratio=1.1; avail=size-2*pad; r=min(avail/(ratio+2), avail/(ratio*math.sqrt(3)/2+2)); s=r*ratio; h=s*math.sqrt(3)/2; ctv=h*2/3; cx=size/2; cy=((pad+ctv+r)+(size-pad-ctv/2-r))/2; bx,by=cx,cy-ctv; rx,ry=cx-s/2,cy+ctv/2; yx,yy=cx+s/2,cy+ctv/2
     def c(x,y): return f'cx="{x:.1f}" cy="{y:.1f}" r="{r:.1f}"'
@@ -34,7 +36,7 @@ def _ryb_logo_svg(size:int=32,id_suffix:str="a") -> Markup:
     i=id_suffix
     return Markup(f'''<svg width="{size}" height="{size}" viewBox="0 0 {size} {size}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="RYB logo"><defs><clipPath id="cR{i}"><circle {c(rx,ry)}/></clipPath><clipPath id="cY{i}"><circle {c(yx,yy)}/></clipPath><clipPath id="cB{i}"><circle {c(bx,by)}/></clipPath><clipPath id="cRY{i}"><circle {c(rx,ry)}/></clipPath><clipPath id="cRB{i}"><circle {c(rx,ry)}/></clipPath><clipPath id="cYB{i}"><circle {c(yx,yy)}/></clipPath><clipPath id="cRYB{i}"><circle {c(rx,ry)}/></clipPath></defs><circle {c(rx,ry)} fill="#e32636"/><circle {c(yx,yy)} fill="#f5c800"/><circle {c(bx,by)} fill="#1a56db"/><g clip-path="url(#cRY{i})"><circle {c(yx,yy)} fill="#ff8c00"/></g><g clip-path="url(#cRB{i})"><circle {c(bx,by)} fill="#7b2d8b"/></g><g clip-path="url(#cYB{i})"><circle {c(bx,by)} fill="#2e8b57"/></g><g clip-path="url(#cRYB{i})"><g clip-path="url(#cY{i})"><circle {c(bx,by)} fill="#6b3a2a"/></g></g></svg>''')
 @app.context_processor
-def inject_globals(): return {"now_year":datetime.now(timezone.utc).year,"ryb_logo_svg":_ryb_logo_svg,"ryb_watermark_svg":_ryb_watermark_svg(),"css_version":_CSS_VERSION,"main_js_version":_MAIN_JS_VERSION,"scan_js_version":_SCAN_JS_VERSION}
+def inject_globals(): return {"now_year":datetime.now(timezone.utc).year,"ryb_logo_svg":_ryb_logo_svg,"ryb_watermark_svg":_ryb_watermark_svg(),"css_version":_CSS_VERSION,"main_js_version":_MAIN_JS_VERSION,"scan_js_version":_SCAN_JS_VERSION,"market_css_version":_MARKET_CSS_VERSION,"market_js_version":_MARKET_JS_VERSION}
 def _file_mtime(p:Path)->float:
     try:return p.stat().st_mtime
     except OSError:return 0.0
@@ -277,6 +279,80 @@ def scan_stock_detail(date_str,symbol):
                     raw[field]=full_raw[field]
     row=_df_to_rows(pd.DataFrame([raw]),include_flags=True)[0];row["trades"]=(_load_trades(date_str) or {}).get(symbol,[])
     return jsonify(row)
+
+def _market_flow_snapshots(limit=45):
+    snapshots=[]
+    if not OUTPUT_DIR.exists():return snapshots
+    for folder in sorted(OUTPUT_DIR.iterdir(),reverse=True):
+        if not folder.is_dir():continue
+        try:datetime.strptime(folder.name,"%Y-%m-%d")
+        except ValueError:continue
+        path=folder/"sector_flow.json"
+        if not path.is_file():continue
+        try:
+            payload=json.loads(path.read_text(encoding="utf-8"))
+            if payload.get("market_date") and isinstance(payload.get("sectors"),list):
+                snapshots.append(payload)
+        except Exception as exc:log.warning("Could not read sector flow snapshot %s: %s",path,exc)
+        if len(snapshots)>=limit:break
+    return snapshots
+@app.route("/market")
+def market():
+    return render_template("market.html")
+@app.get("/api/market/sector-flow")
+def market_sector_flow():
+    snapshots=_market_flow_snapshots()
+    if not snapshots:return jsonify({"status":"unavailable","message":"No sector-flow snapshots have been generated yet.","sectors":[],"dates":[]}),404
+    requested=request.args.get("date","").strip()
+    selected=next((s for s in snapshots if s.get("market_date")==requested),snapshots[0])
+    selected_date=selected.get("market_date")
+    history_snapshots=[s for s in snapshots if s.get("market_date","")<=selected_date]
+    history_snapshots.sort(key=lambda s:s.get("market_date",""))
+    for sector in selected.get("sectors",[]):
+        sector_id=sector.get("id")
+        sector["history"]=[]
+        for snap in history_snapshots:
+            match=next((x for x in snap.get("sectors",[]) if x.get("id")==sector_id),None)
+            if match:
+                sector["history"].append({
+                    "date":snap.get("market_date"),
+                    "flow_proxy_cr":match.get("flow_proxy_cr",0),
+                    "positive_stocks":match.get("positive_stocks",0),
+                    "negative_stocks":match.get("negative_stocks",0),
+                    "turnover_cr":match.get("turnover_cr",0),
+                })
+    return jsonify({
+        "status":"ok","date":selected_date,
+        "dates":[s.get("market_date") for s in snapshots],
+        "methodology":selected.get("methodology",{}),
+        "source":selected.get("source",""),
+        "constituent_failures":selected.get("constituent_failures",[]),
+        "sectors":selected.get("sectors",[]),
+    })
+@app.get("/api/market/stock/<symbol>")
+def market_stock_detail(symbol):
+    symbol=symbol.strip().upper()
+    if not symbol or len(symbol)>30 or not all(ch.isalnum() or ch in "&-_" for ch in symbol):abort(404)
+    sector_id=request.args.get("sector","").strip()
+    requested=request.args.get("date","").strip()
+    snapshots=_market_flow_snapshots()
+    if requested:
+        snapshots=[s for s in snapshots if s.get("market_date","")<=requested]
+    current=None;history=[]
+    for snap in snapshots:
+        matches=[]
+        for sector in snap.get("sectors",[]):
+            if sector_id and sector.get("id")!=sector_id:continue
+            row=next((r for r in sector.get("stocks",[]) if r.get("symbol")==symbol),None)
+            if row:matches.append((sector.get("id"),sector.get("name"),row))
+        if matches:
+            sid,sname,row=matches[0]
+            history.append({"date":snap.get("market_date"),**row})
+            if current is None:current={"sector_id":sid,"sector_name":sname,**row}
+    if current is None:abort(404)
+    history.sort(key=lambda r:r.get("date",""))
+    return jsonify({"status":"ok","stock":current,"history":history[-45:]})
+
 @app.get("/healthz")
 def healthz():return {"status":"ok"},200
 @app.errorhandler(404)

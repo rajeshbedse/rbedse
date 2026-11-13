@@ -28,6 +28,17 @@ bash run_portal.sh
 |------|-----|-------------|
 | Dashboard | `/` | All scan dates with shortlist counts and quick stats |
 | Scan Detail | `/scan/YYYY-MM-DD` | Full shortlist table + all-candidates table for that run |
+| Market | `/market` | Daily NSE sector heatmap, constituent breadth and stock-level flow drill-down |
+
+
+### Market features
+
+- **Sector heatmap** — 13 NSE sector-index baskets ranked by directional turnover proxy.
+- **Period controls** — 1D, 5D, 10D and 20D cumulative views; breadth toggle for net positive-minus-negative stock counts.
+- **Sector drill-down** — constituent stocks ranked by daily proxy, with close, return, traded value and delivery percentage.
+- **Stock drill-down** — historical directional-turnover proxy from retained daily sector snapshots.
+- **Data source** — NSE CM Bhavcopy and official NSE Indices constituent CSV files; a scheduled post-market GitHub Action writes `output/YYYY-MM-DD/sector_flow.json`.
+- **Interpretation** — directional turnover proxy is traded value × close-to-close return; it is not observed buyer/seller-side or institutional cash flow. Sector index constituents can overlap, so sector totals must not be added together.
 
 ### Scan Detail features
 
@@ -49,6 +60,7 @@ portal/
 │   ├── base.html           Sticky header, nav, footer, skip-link
 │   ├── index.html          Dashboard / scan history
 │   ├── scan.html           Scan detail (tabs, tables, filters)
+│   ├── market.html         Sector heatmap and stock drill-down
 │   └── 404.html            Not-found page
 └── static/
     ├── css/main.css        Design-token-driven stylesheet (no external deps)
