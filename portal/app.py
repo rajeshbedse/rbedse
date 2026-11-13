@@ -277,6 +277,80 @@ def scan_stock_detail(date_str,symbol):
                     raw[field]=full_raw[field]
     row=_df_to_rows(pd.DataFrame([raw]),include_flags=True)[0];row["trades"]=(_load_trades(date_str) or {}).get(symbol,[])
     return jsonify(row)
+
+def _market_flow_snapshots(limit=45):
+    snapshots=[]
+    if not OUTPUT_DIR.exists():return snapshots
+    for folder in sorted(OUTPUT_DIR.iterdir(),reverse=True):
+        if not folder.is_dir():continue
+        try:datetime.strptime(folder.name,"%Y-%m-%d")
+        except ValueError:continue
+        path=folder/"sector_flow.json"
+        if not path.is_file():continue
+        try:
+            payload=json.loads(path.read_text(encoding="utf-8"))
+            if payload.get("market_date") and isinstance(payload.get("sectors"),list):
+                snapshots.append(payload)
+        except Exception as exc:log.warning("Could not read sector flow snapshot %s: %s",path,exc)
+        if len(snapshots)>=limit:break
+    return snapshots
+@app.route("/market")
+def market():
+    return render_template("market.html")
+@app.get("/api/market/sector-flow")
+def market_sector_flow():
+    snapshots=_market_flow_snapshots()
+    if not snapshots:return jsonify({"status":"unavailable","message":"No sector-flow snapshots have been generated yet.","sectors":[],"dates":[]}),404
+    requested=request.args.get("date","").strip()
+    selected=next((s for s in snapshots if s.get("market_date")==requested),snapshots[0])
+    selected_date=selected.get("market_date")
+    history_snapshots=[s for s in snapshots if s.get("market_date","")<=selected_date]
+    history_snapshots.sort(key=lambda s:s.get("market_date",""))
+    for sector in selected.get("sectors",[]):
+        sector_id=sector.get("id")
+        sector["history"]=[]
+        for snap in history_snapshots:
+            match=next((x for x in snap.get("sectors",[]) if x.get("id")==sector_id),None)
+            if match:
+                sector["history"].append({
+                    "date":snap.get("market_date"),
+                    "flow_proxy_cr":match.get("flow_proxy_cr",0),
+                    "positive_stocks":match.get("positive_stocks",0),
+                    "negative_stocks":match.get("negative_stocks",0),
+                    "turnover_cr":match.get("turnover_cr",0),
+                })
+    return jsonify({
+        "status":"ok","date":selected_date,
+        "dates":[s.get("market_date") for s in snapshots],
+        "methodology":selected.get("methodology",{}),
+        "source":selected.get("source",""),
+        "constituent_failures":selected.get("constituent_failures",[]),
+        "sectors":selected.get("sectors",[]),
+    })
+@app.get("/api/market/stock/<symbol>")
+def market_stock_detail(symbol):
+    symbol=symbol.strip().upper()
+    if not symbol or len(symbol)>30 or not all(ch.isalnum() or ch in "&-_" for ch in symbol):abort(404)
+    sector_id=request.args.get("sector","").strip()
+    requested=request.args.get("date","").strip()
+    snapshots=_market_flow_snapshots()
+    if requested:
+        snapshots=[s for s in snapshots if s.get("market_date","")<=requested]
+    current=None;history=[]
+    for snap in reversed(snapshots):
+        matches=[]
+        for sector in snap.get("sectors",[]):
+            if sector_id and sector.get("id")!=sector_id:continue
+            row=next((r for r in sector.get("stocks",[]) if r.get("symbol")==symbol),None)
+            if row:matches.append((sector.get("id"),sector.get("name"),row))
+        if matches:
+            sid,sname,row=matches[0]
+            history.append({"date":snap.get("market_date"),**row})
+            if current is None:current={"sector_id":sid,"sector_name":sname,**row}
+    if current is None:abort(404)
+    history.sort(key=lambda r:r.get("date",""))
+    return jsonify({"status":"ok","stock":current,"history":history[-45:]})
+
 @app.get("/healthz")
 def healthz():return {"status":"ok"},200
 @app.errorhandler(404)
