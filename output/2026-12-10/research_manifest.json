@@ -19,10 +19,10 @@
     "price_history_rows": 30345,
     "nifty50_history_rows": 100,
     "promoter_activity_rows": 1370,
-    "promoter_holding_history_rows": 921,
+    "promoter_holding_history_rows": 920,
     "company_classification_rows": 127,
     "promoter_cost_history_rows": 30345,
-    "final_shortlist": 101,
-    "excluded_candidates": 26
+    "final_shortlist": 100,
+    "excluded_candidates": 27
   }
 }
