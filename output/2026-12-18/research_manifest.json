@@ -15,14 +15,14 @@
     "exclusion_report": "exclusion_report.csv"
   },
   "counts": {
-    "symbols": 123,
-    "price_history_rows": 29283,
+    "symbols": 124,
+    "price_history_rows": 29288,
     "nifty50_history_rows": 100,
-    "promoter_activity_rows": 1310,
-    "promoter_holding_history_rows": 961,
-    "company_classification_rows": 123,
-    "promoter_cost_history_rows": 29283,
-    "final_shortlist": 95,
+    "promoter_activity_rows": 1315,
+    "promoter_holding_history_rows": 971,
+    "company_classification_rows": 124,
+    "promoter_cost_history_rows": 29288,
+    "final_shortlist": 96,
     "excluded_candidates": 28
   }
 }
