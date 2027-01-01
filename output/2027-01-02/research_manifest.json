@@ -17,7 +17,7 @@
   "counts": {
     "symbols": 136,
     "price_history_rows": 31720,
-    "nifty50_history_rows": 100,
+    "nifty50_history_rows": 0,
     "promoter_activity_rows": 1480,
     "promoter_holding_history_rows": 1114,
     "company_classification_rows": 136,
